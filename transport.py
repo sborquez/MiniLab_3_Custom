@@ -56,10 +56,8 @@ class TransportComponent(TransportComponentBase):
     @arrangement_position_encoder.value
     def arrangement_position_encoder(self, value, _):
         try:
-            self.logger.debug(f"Arrangement position encoder value: {value}")
             move_current_song_time(self.song, sign(value))
             smpte_time = str(self.song.get_current_smpte_song_time(Live.Song.TimeFormat.smpte_25))
-            self.logger.debug(f"Current SMPTE time: {smpte_time}")
             self.notify_transport_event("", smpte_time)
         except Exception as e:
             self.logger.error(f"Error handling arrangement position encoder: {e}")

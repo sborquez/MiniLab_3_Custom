@@ -79,7 +79,6 @@ class DisplayComponent(Component):
     @shift_button.released
     def shift_button(self, _):
         try:
-            self.logger.debug("Shift button released")
             self._last_sent_message = None
             self._hide_notification_task.kill()
             self._do_show_static_display()
@@ -97,7 +96,6 @@ class DisplayComponent(Component):
         try:
             track = self._target_track.target_track
             scene_name = display_name(self._session_ring.scenes[0])
-            self.logger.debug(f"Showing static display - Track: {track.name}, Scene: {scene_name}")
             self._send_message(make_full_screen_message(track.name, scene_name, track))
         except Exception as e:
             self.logger.error(f"Error showing static display: {e}")
@@ -139,7 +137,6 @@ class DisplayComponent(Component):
     def _send_message(self, message):
         try:
             if message != self._last_sent_message:
-                self.logger.debug(f"Sending display message: {message}")
                 self._send_midi(message)
             self._last_sent_message = message
         except Exception as e:

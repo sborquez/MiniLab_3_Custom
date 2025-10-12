@@ -65,6 +65,15 @@ class Skin:
         SessionRecordTransition = Rgb.RED_HALF
         SessionRecordOff = Rgb.RED_HALF
 
+    class Mixer:
+        ArmOn = Rgb.RED
+        ArmOff = Rgb.RED_HALF
+        ImplicitArmOn = Rgb.YELLOW
+        NoTrack = Rgb.OFF
+        CycleSendIndex = Rgb.WHITE_HALF
+        CycleSendIndexPressed = Rgb.WHITE
+        CycleSendIndexDisabled = Rgb.OFF
+
     class Session:
         Slot = Rgb.OFF
         SlotRecordButton = Rgb.RED_LOW

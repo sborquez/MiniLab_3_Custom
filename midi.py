@@ -5,6 +5,7 @@
 # Compiled at: 2024-03-09 01:30:22
 # Size of source mod 2**32: 2565 bytes
 from __future__ import absolute_import, print_function, unicode_literals
+
 try:
     from ableton.v3.control_surface.midi import SYSEX_END, SYSEX_START
 except ImportError:
@@ -32,8 +33,21 @@ DISCONNECTION_MESSAGE = make_connection_message(32)
 REQUEST_PROGRAM_MESSAGE = SYSEX_HEADER + (REQUEST_DATA_BYTE, 0, 64, 1, SYSEX_END)
 ARTURIA_PROGRAM_CLEAR_SCREEN_MESSAGE = SYSEX_HEADER + (4, 1, 96, 10, 10, 95, 81, 0, SYSEX_END)
 ARTURIA_PROGRAM_GENERIC_PARAMETER_FEEDBACK_MESSAGE = SYSEX_HEADER + (2, 2, 64, 106, 16, SYSEX_END)
-COMMAND_ID_TO_DAW_PROGRAM_ID = {REQUEST_DATA_BYTE: 1, PROGRAM_LOAD_BYTE: 2}
-ENCODER_ID_TO_SYSEX_ID = {86: 7, 87: 8, 89: 9, 90: 10, 110: 11, 111: 12, 116: 13, 117: 14}
+COMMAND_ID_TO_DAW_PROGRAM_ID = {
+    REQUEST_DATA_BYTE: 1,
+    PROGRAM_LOAD_BYTE: 2,
+}
+ENCODER_ID_TO_SYSEX_ID = {
+    86: 7,
+    87: 8,
+    89: 9,
+    90: 10,
+    110: 11,
+    111: 12,
+    116: 13,
+    117: 14,
+}
+
 PAD_ID_TO_SYSEX_ID = {
     36: 52,
     37: 53,
@@ -60,7 +74,7 @@ PAD_ID_TO_SYSEX_ID = {
 
 # Initialize logger and log MIDI setup
 try:
-    logger = get_logger('MIDI')
+    logger = get_logger("MIDI")
     logger.info("MIDI constants and mappings initialized")
     logger.debug(f"Pad translation channel: {PAD_TRANSLATION_CHANNEL}")
     logger.debug(f"Sysex header: {SYSEX_HEADER}")
@@ -69,4 +83,5 @@ try:
 except Exception as e:
     print(f"Error initializing MIDI logging: {e}")
     import traceback
+
     print(f"Traceback: {traceback.format_exc()}")

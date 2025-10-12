@@ -17,15 +17,12 @@ logger = get_logger('analog_lab')
 
 def tracks_with_analog_lab(song):
     tracks = [track for track in song.tracks if has_analog_lab_instance(track)]
-    logger.debug(f"Found {len(tracks)} tracks with Analog Lab instances")
     return tracks
 
 
 def has_analog_lab_instance(track):
     instance = find_instrument_meeting_requirement((lambda d: isinstance(d, Live.PluginDevice.PluginDevice) and d.name.startswith(ANALOG_LAB_NAME_PREFIX)), track)
     has_instance = liveobj_valid(instance)
-    if has_instance:
-        logger.debug(f"Track '{track.name}' has Analog Lab instance: {instance.name}")
     return has_instance
 
 
@@ -33,7 +30,6 @@ def track_can_receive_midi(track):
     """Check if a track can receive MIDI input."""
     try:
         can_receive = track.can_be_armed and (track.arm or track.implicit_arm)
-        logger.debug(f"Track '{track.name}' can receive MIDI: {can_receive}")
         return can_receive
     except Exception as e:
         logger.warning(f"Error checking if track '{track.name}' can receive MIDI: {e}")
@@ -50,11 +46,9 @@ class AnalogLabComponent(Component):
         self._AnalogLabComponent__on_tracks_changed.subject = self.song
         self._init_slot_groups()
         self._analog_lab_connected = False
-        logger.debug("AnalogLabComponent initialized, calling update()")
         self.update()
 
     def _init_slot_groups(self):
-        logger.debug("Initializing slot groups for AnalogLabComponent")
         self._track_slot_groups = []
         for event in ('arm', 'implicit_arm', 'input_routing_type', 'current_monitoring_state',
                       'is_frozen'):
@@ -62,7 +56,6 @@ class AnalogLabComponent(Component):
 
         self._rack_slot_group = self.register_disconnectable(SlotGroup(self.update, "chains"))
         self._chain_slot_group = self.register_disconnectable(SlotGroup(self.update, "devices"))
-        logger.debug(f"Initialized {len(self._track_slot_groups)} track slot groups, rack and chain slot groups")
 
     @listens("tracks")
     def __on_tracks_changed(self):
@@ -70,15 +63,12 @@ class AnalogLabComponent(Component):
         self.update()
 
     def update(self, *_):
-        logger.debug("AnalogLabComponent update() called")
         super().update()
         analog_lab_tracks = tracks_with_analog_lab(self.song)
-        logger.debug(f"Found {len(analog_lab_tracks)} Analog Lab tracks for update")
         self._update_analog_lab_connected(analog_lab_tracks)
         self._update_listeners(analog_lab_tracks)
 
     def _update_listeners(self, analog_lab_tracks):
-        logger.debug(f"Updating listeners for {len(analog_lab_tracks)} Analog Lab tracks")
         for slot_group in self._track_slot_groups:
             slot_group.replace_subjects(analog_lab_tracks)
 
@@ -88,12 +78,10 @@ class AnalogLabComponent(Component):
             racks.extend((d for d in devices if d.can_have_chains))
             chains.extend(chain([track], *[d.chains for d in racks]))
 
-        logger.debug(f"Found {len(racks)} racks and {len(chains)} chains for listener updates")
         self._rack_slot_group.replace_subjects(racks)
         self._chain_slot_group.replace_subjects(chains)
 
     def _update_analog_lab_connected(self, analog_lab_tracks):
-        logger.debug(f"Checking Analog Lab connection status for {len(analog_lab_tracks)} tracks")
         if analog_lab_tracks and any((track_can_receive_midi(t) for t in analog_lab_tracks)):
             if not self._analog_lab_connected:
                 logger.info("Analog Lab connected - tracks found that can receive MIDI")
@@ -109,9 +97,7 @@ class AnalogLabComponent(Component):
         try:
             if self._send_midi:
                 self._send_midi(ARTURIA_PROGRAM_CLEAR_SCREEN_MESSAGE)
-                logger.debug("Sent ARTURIA_PROGRAM_CLEAR_SCREEN_MESSAGE")
                 self._send_midi(ARTURIA_PROGRAM_GENERIC_PARAMETER_FEEDBACK_MESSAGE)
-                logger.debug("Sent ARTURIA_PROGRAM_GENERIC_PARAMETER_FEEDBACK_MESSAGE")
             else:
                 logger.warning("send_midi function is None, cannot send disconnect messages")
         except Exception as e:
@@ -124,5 +110,4 @@ class AnalogLabComponent(Component):
             'analog_lab_tracks': len(tracks_with_analog_lab(self.song)),
             'send_midi_available': self._send_midi is not None
         }
-        logger.debug(f"Analog Lab connection status: {status}")
         return status
