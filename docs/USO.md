@@ -1,16 +1,17 @@
 # MiniLab 3 custom: uso
 
-Describe la versión **original** (`master`). La **renovada** (rama `refresh`), copiada a la User Library el 30-12, se usa igual, salvo lo indicado en las secciones 5 y 6.
+Describe la versión **renovada** (rama `refresh`), instalada en la User Library. La sección 5 la compara con la original (`master`).
 
-Fuentes: **[C]** código, **[S]** simulación con el framework de Live 12.4.17 y un Live falso, **[M]** manual de Arturia v1.0.5. Nada está probado en el hardware.
+Fuentes: **[C]** código, **[S]** simulación con el framework de Live 12.4.17 y un Live falso, **[M]** manual de Arturia v1.0.5, **[H]** medido en el MiniLab.
 
-> **Antes de usarlo:** según el log de Live 12.4.17 (30-12, 15:41), la superficie elegida era `MiniLab_3`, la de fábrica. Reiniciar Live y elegir `MiniLab_3_custom` en Settings > Link, Tempo & MIDI, con entrada y salida `Minilab3 (MIDI)`.
+En Settings > Link, Tempo & MIDI: superficie `MiniLab_3_custom`, entrada y salida `Minilab3 (MIDI)`. Los cambios del script se cargan al reiniciar Live.
 
 ## 1. Programa del teclado
 
 - **Shift + pad 3** hasta que la pantalla diga **DAW** [M, p. 9 y 24]. Cicla entre ARTURIA, DAW y los User activados.
 - El script reconoce solo el programa DAW [C]. En los demás, los controles de abajo no están garantizados.
-- **Shift + pad 2** cambia entre los bancos A y B de pads [M, p. 7].
+- **Shift + pad 2, toque corto:** cambia entre los bancos A y B de pads [M].
+- **Shift + pad 2, mantenido unos segundos:** entra en el banco Transport, un tercer banco del firmware 1.1 en adelante. Los pads 4-8 quedan como loop, stop, play, grabar y armar track, sin Shift, y los bancos A y B no se ven. Se sale repitiendo la pulsación larga. Sin comprobar en el hardware.
 
 ## 2. Controles (programa DAW)
 
@@ -47,21 +48,18 @@ Lo que recordabas es correcto, pero **solo en Session**:
 - **Devices:** Shift + girar. Recorre los devices del track, sin entrar en los racks. Los encoders 1-8 pasan a controlar el device elegido.
 - En Arrangement solo queda Shift + encoder 5 para cambiar de track (tracks visibles, sin returns ni Main). No hay control para cambiar de device.
 - El script no permite fijar los controles a un track: siempre siguen al seleccionado.
+- Al seleccionar un track con instrumento, los encoders 1-8 parten **siempre en el instrumento**, aunque antes haya un efecto MIDI o hayas dejado elegido otro device [S]. Para llegar a los demás: Shift + girar.
 
-## 4. Qué envían pads y teclas (versión original)
+## 4. Qué envían pads y teclas
 
-| | Sale del teclado [M] | Llega a Live [C, S] |
+| | Sale del teclado | Llega a Live [C, S] |
 |---|---|---|
-| Banco A | Notas 36-43, canal 10 | **36-43, canal 15**, siempre |
-| Banco B, con Drum Rack en el track seleccionado | Notas 44-51, canal 10 | Notas de los pads visibles del rack, **canal 16** |
-| Banco B, sin Drum Rack | Igual | 44-51, canal 10, si aún no se pasó por un Drum Rack. Si se pasó, conserva la última traducción (canal 16) |
-| Teclas | Canal elegido con Shift + tecla: Fa de la 1.ª octava = 1 ... Sol# de la 2.ª = 16 | Sin cambios: el script no las toca |
+| Banco A | Notas 36-43, canal 10 [M] | 36-43, **canal 15**, siempre |
+| Banco B | Notas 44-51, canal 10 [H] | 44-51, **canal 15**, siempre |
+| Teclas | Canal elegido con Shift + tecla: Fa de la 1.ª octava = 1 ... Sol# de la 2.ª = 16 [M] | Sin cambios |
 
-- Las notas de pads y teclas **pasan al track**. El script solo consume los controles de la sección 2, incluidos Shift + pads 4-8.
-- Para mandar pads siempre al mismo track, sirve el **banco A**: sus notas y canal no dependen del track seleccionado. En ese track: MIDI From `Minilab3 (MIDI)`, canal 15, monitor In.
-- **Por confirmar:** que el filtro de canal del track vea el canal ya traducido (15) y no el original (10).
 - **Por confirmar:** que cambiar el canal de las teclas no cambie el de encoders y faders. El script los espera en el canal 1; si dejan de responder, es esto.
-- No usar los canales 10, 15 ni 16 para las teclas.
+- No usar el canal 10 para las teclas: el script lo toma como pads.
 
 ## 5. Original y renovada
 
@@ -72,31 +70,46 @@ Lo que recordabas es correcto, pero **solo en Session**:
 | Shift + encoder: el primer paso siempre sube o avanza, aunque gires a la izquierda (salvo en 0) | El primer paso solo sirve de referencia, salvo en los extremos |
 | Escribe un log propio en su carpeta | Usa el log de Live |
 | El banco B sigue al Drum Rack del track seleccionado | **Los 16 pads van siempre por el canal 15**, notas 36-51, sin importar el track |
-| Pads del banco A sin luz fija | Un color por canción: ámbar (1-4), azul (5-8), verde (9-12); 13-16 apagados |
+| Pads del banco A sin luz fija | Banco A ámbar (1-4) y verde (5-8); banco B azul (1-4) y rojo (5-8) |
+| Encoders 1-8: en el S-1 caen en el rack de los pads, que va antes del instrumento | Parten en el instrumento de cada track |
 
 El resto del mapa de controles es el mismo.
 
-## 6. Pads como progresión y teclado por canal (renovada)
+## 6. Con el template `live_session`
 
-Necesita los tracks de ruteo del template. Sin probar en Live.
+**Pads → S-1**, siempre, sin importar el track seleccionado. El rack `Pads 4 progresiones` da una progresión a cada grupo de 4 pads:
 
-- **Pads → S-1:** el rack `Progresiones MiniLab` (Presets > MIDI Effects > MIDI Effect Rack) convierte cada pad en un acorde.
+| Pads | Color | Progresión | Raíces |
+|---|---|---|---|
+| A 1-4 | Ámbar | Lofi | Fa, Mi, Re, La |
+| A 5-8 | Verde | Susurro | La, Mi, Fa, Sol |
+| B 1-4 | Azul | Disco | Re, Sol, Do, La |
+| B 5-8 | Rojo | Do menor | Do, Lab, Mib, Sib |
 
-| Pads | Canción | Acordes |
-|---|---|---|
-| Banco A, 1-4 | 1 Lofi | Fmaj7, Em7, Dm7, Am7 |
-| Banco A, 5-8 | 2 Susurro | Am9, Em7, Fmaj9, G6 |
-| Banco B, 1-4 | 3 Disco | Dm9, G9, Cmaj9, Am9 |
+- Cada pad toca el acorde de séptima de su raíz en la escala del grupo.
+- Macros `Escala A 1-4` ... `Escala B 5-8`: escala de cada grupo, en este orden: mayor (0), menor (21), dórico (42), mixolidio (64), lidio (85), frigio (106), locrio (127).
+- Macros `Pad 1` a `Pad 4`, en el rack interno `Notas de los pads` de cada grupo: raíz de cada pad, de Do (0) a Si (127).
+- El track S-1 queda armado: lanzar un slot vacío de su columna graba.
 
-- **Teclado → instrumento:** el canal es el número de columna. Mantener Shift y tocar una tecla de la primera octava:
+**Encoders 1-8**, al seleccionar cada track:
 
-| Tecla | Canal | Instrumento |
-|---|---|---|
-| Fa | 1 | Volca Bass |
-| Fa# | 2 | Model D |
-| Sol | 3 | S-1 |
-| Sol# | 4 | TR-6S |
+| Track | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Volca Bass | HW / Plugin | Cutoff | Resonance | Env Mod | Decay | Accent | Distorsion | Sub Osc |
+| Model D | HW / Plugin | Cutoff | Resonance | Contour | Decay | Drive | Osc 3 | Movement |
+| S-1 | HW / Plugin | Cutoff | Resonance | Env filtro | Attack | Decay | Release | LFO filtro |
+| TR-6S | HW / Plugin | Drive | Vintage | | | | | |
 
-- No hace falta armar el track para tocarlo. Si además está armado, las notas suenan dobles.
+En Volca Bass, Model D y S-1, el encoder 1 mezcla: 0 es solo hardware, 127 solo plugin. En TR-6S cambia de golpe a la mitad. Los encoders 4-8 solo afectan al plugin.
+
+**Teclado → instrumento:** mantener Shift y tocar una tecla para elegir el canal. Sin comprobar en el equipo.
+
+| Tecla | Canal | Instrumento | Armar el track |
+|---|---|---|---|
+| Fa, 1.ª octava | 1 | Volca Bass | Sí |
+| Fa#, 1.ª octava | 2 | Model D | Sí |
+| Sol, 2.ª octava | 15 | S-1 | Ya está armado |
+
+El TR-6S no recibe el teclado: su track está sin entrada MIDI. En el canal 15, las teclas de las notas 36 a 51 también tocan los acordes de los pads.
 
 Manual: [MiniLab 3 v1.0.5, copia del PDF de Arturia](https://m.media-amazon.com/images/I/91FMZCbZsDL.pdf). Un firmware más nuevo puede diferir.

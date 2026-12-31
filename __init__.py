@@ -12,6 +12,7 @@ from ableton.v3.control_surface.capabilities import (
 from .analog_lab import AnalogLabComponent
 from .colors import Rgb, Skin
 from .control_encoders import ControlEncodersComponent
+from .device_provider import DeviceProvider
 from .display import DisplayComponent
 from .elements import NUM_SCENES, NUM_TRACKS, Elements
 from .mappings import create_mappings
@@ -43,6 +44,7 @@ class Specification(ControlSurfaceSpecification):
     control_surface_skin = create_skin(skin=Skin, colors=Rgb)
     link_session_ring_to_track_selection = True
     link_session_ring_to_scene_selection = True
+    device_provider_type = DeviceProvider
     num_tracks = NUM_TRACKS
     num_scenes = NUM_SCENES
     identity_response_id_bytes = (0, 32, 107, 2, 0, 4)

@@ -3,7 +3,7 @@ from ableton.v3.control_surface.mode import MomentaryBehaviour, select_mode_for_
 from .midi import PAD_TRANSLATION_CHANNEL
 
 
-CHORD_COLORS = ("Chords.SongOne", "Chords.SongTwo", "Chords.SongThree", "Chords.Empty")
+CHORD_COLORS = ("Chords.GroupOne", "Chords.GroupTwo", "Chords.GroupThree", "Chords.GroupFour")
 
 
 def translate_pad_banks(cs):
@@ -17,7 +17,7 @@ def translate_pad_banks(cs):
 
 
 def light_chord_pads(cs):
-    """One color for every 4 pads: the chords of each song in the pad progression rack."""
+    """One color for every 4 pads, since each group plays its own progression."""
 
     def inner():
         for index, pad in enumerate(cs.elements.pad_bank_a_raw + cs.elements.pad_bank_b_raw):

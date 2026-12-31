@@ -26,10 +26,10 @@ class Skin:
         Disabled = Rgb.OFF
 
     class Chords:
-        SongOne = Rgb.AMBER
-        SongTwo = Rgb.BLUE
-        SongThree = Rgb.GREEN
-        Empty = Rgb.OFF
+        GroupOne = Rgb.AMBER
+        GroupTwo = Rgb.GREEN
+        GroupThree = Rgb.BLUE
+        GroupFour = Rgb.RED
 
     class Transport:
         PlayOn = Rgb.GREEN
