@@ -1,17 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/MiniLab_3/midi.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 2565 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-
-try:
-    from ableton.v3.control_surface.midi import SYSEX_END, SYSEX_START
-except ImportError:
-    from .local_ableton.v3.control_surface.midi import SYSEX_END, SYSEX_START
-
-from .logger_config import get_logger
+from ableton.v3.control_surface.midi import SYSEX_END, SYSEX_START
 
 PAD_TRANSLATION_CHANNEL = 14
 SYSEX_HEADER = (SYSEX_START, 0, 32, 107, 127, 66)
@@ -20,14 +7,12 @@ DISPLAY_HEADER = SYSEX_HEADER + (4, 2, 96)
 ENCODER_VALUE_HEADER = SYSEX_HEADER + (33, 16, 0)
 REQUEST_DATA_BYTE = 1
 PROGRAM_LOAD_BYTE = 98
-make_connection_message = lambda parameter_byte: SYSEX_HEADER + (
-    2,
-    0,
-    64,
-    106,
-    parameter_byte,
-    SYSEX_END,
-)
+
+
+def make_connection_message(parameter_byte):
+    return SYSEX_HEADER + (2, 0, 64, 106, parameter_byte, SYSEX_END)
+
+
 CONNECTION_MESSAGE = make_connection_message(33)
 DISCONNECTION_MESSAGE = make_connection_message(32)
 REQUEST_PROGRAM_MESSAGE = SYSEX_HEADER + (REQUEST_DATA_BYTE, 0, 64, 1, SYSEX_END)
@@ -71,17 +56,3 @@ PAD_ID_TO_SYSEX_ID = {
     108: 90,
     109: 91,
 }
-
-# Initialize logger and log MIDI setup
-try:
-    logger = get_logger("MIDI")
-    logger.info("MIDI constants and mappings initialized")
-    logger.debug(f"Pad translation channel: {PAD_TRANSLATION_CHANNEL}")
-    logger.debug(f"Sysex header: {SYSEX_HEADER}")
-    logger.debug(f"Encoder mappings: {len(ENCODER_ID_TO_SYSEX_ID)} encoders")
-    logger.debug(f"Pad mappings: {len(PAD_ID_TO_SYSEX_ID)} pads")
-except Exception as e:
-    print(f"Error initializing MIDI logging: {e}")
-    import traceback
-
-    print(f"Traceback: {traceback.format_exc()}")

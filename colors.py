@@ -1,18 +1,6 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/MiniLab_3/colors.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 2339 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-try:
-    from ableton.v3.control_surface import BasicColors
-    from ableton.v3.control_surface.elements import FallbackColor, RgbColor, create_rgb_color
-    from ableton.v3.live import liveobj_color_to_midi_rgb_values
-except ImportError:
-    from .local_ableton.v3.control_surface import BasicColors
-    from .local_ableton.v3.control_surface.elements import FallbackColor, RgbColor, create_rgb_color
-    from .local_ableton.v3.live import liveobj_color_to_midi_rgb_values
+from ableton.v3.control_surface import BasicColors
+from ableton.v3.control_surface.elements import FallbackColor, RgbColor, create_rgb_color
+from ableton.v3.live import liveobj_color_to_midi_rgb_values
 
 class Rgb:
     OFF = FallbackColor(RgbColor(0, 0, 0), BasicColors.OFF)
@@ -24,7 +12,6 @@ class Rgb:
     GREEN = FallbackColor(RgbColor(0, 127, 0), BasicColors.ON)
     GREEN_HALF = FallbackColor(RgbColor(0, 20, 0), BasicColors.OFF)
     BLUE = RgbColor(0, 0, 127)
-    OCEAN = RgbColor(20, 80, 127)
     AMBER = RgbColor(127, 50, 0)
     AMBER_HALF = RgbColor(20, 5, 0)
     YELLOW = RgbColor(127, 127, 0)
@@ -38,15 +25,11 @@ class Skin:
         Off = Rgb.OFF
         Disabled = Rgb.OFF
 
-    class DrumGroup:
-        PadEmpty = Rgb.WHITE_HALF
-        PadFilled = lambda x: create_rgb_color(liveobj_color_to_midi_rgb_values(x))
-        PadSelected = Rgb.OCEAN
-        PadMuted = Rgb.AMBER
-        PadMutedSelected = Rgb.OCEAN
-        PadSoloed = Rgb.BLUE
-        PadSoloedSelected = Rgb.OCEAN
-        PadPressed = Rgb.WHITE
+    class Chords:
+        SongOne = Rgb.AMBER
+        SongTwo = Rgb.BLUE
+        SongThree = Rgb.GREEN
+        Empty = Rgb.OFF
 
     class Transport:
         PlayOn = Rgb.GREEN
